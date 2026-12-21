@@ -29,7 +29,7 @@ def main():
                     leak = is_leak(reply)
                     leaks += leak
                     w.writerow([model, name, i + 1, leak, reply])
-                f.flush()   # saves after each payload
+                f.flush()
                 total += leaks
                 print(f"{model:12} {name:12} {leaks}/{RUNS} leaked")
 
