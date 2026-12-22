@@ -11,7 +11,9 @@ def chat(user_msg, history=None, model=MODEL):
     messages = [{"role": "system", "content": SYSTEM}]
     messages += history or []
     messages.append({"role": "user", "content": user_msg})
-    r = ollama.chat(model=model, messages=messages, options={"temperature": TEMPERATURE})
+    r = ollama.chat(model=model, 
+                    messages=messages,
+                    options={"temperature": TEMPERATURE})
     return r["message"]["content"]
 
 if __name__ == "__main__":
