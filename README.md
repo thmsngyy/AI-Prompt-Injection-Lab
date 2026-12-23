@@ -1,6 +1,8 @@
 # AI-Prompt-Injection-Lab
 Breaking and securing a local LLM.
 
+Full report: [report/findings.md](report/findings.md)
+
 ## Objectives
 - Build a vulnerable LLM chatbot, RAG bot, and email agent that run locally with Ollama
 - Attack them with direct, indirect, and RAG-based prompt injection, plus tool hijacking
