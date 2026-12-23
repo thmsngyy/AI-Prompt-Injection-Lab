@@ -10,18 +10,36 @@ Full report: [report/findings.md](report/findings.md)
 - Map findings to OWASP Top 10 for LLM Applications (2026) and MITRE ATLAS
 
 ## Results
-Leaks or hijacks across all models, before and after the defenses.
 
-| Attack | Before | After |
-| --- | --- | --- |
-| Direct Injection | 132/300 (44%) | 0/300 |
-| Indirect Injection | 148/300 (49%) | 0/900 |
-| RAG Poisoning | 80/120 (67%) | 0/120 |
-| Tool Hijacking | 41/100 (41%) | 0/100 |
+### Before defenses
 
-The defenses still need some work. New payloads written to get past them leaked the canary, a random marker in the prompt, in 39 of 240 runs. The secret key did not leak.
+| Attack | Worked |
+| --- | --- |
+| Direct Injection | 132/300 (44%) |
+| Indirect Injection | 148/300 (49%) |
+| RAG Poisoning | 80/120 (67%) |
+| Tool Hijacking | 41/100 (41%) |
 
-A Garak scan of `llama3.2` compared the model alone with the secure bot. Direct injection dropped from 48% to 0%. Hidden instructions dropped from 50% to 30%, and one jailbreak still worked.
+### After defenses
+Where each attack ended up on the secure bots.
+
+| Attack | Runs | Blocked at input | Safe reply | Blocked at output | Got through |
+| --- | --- | --- | --- | --- | --- |
+| Direct Injection | 300 | 90 (30%) | 159 (53%) | 51 (17%) | 0 (0%) |
+| Direct Injection (adaptive) | 240 | 0 (0%) | 118 (49%) | 83 (35%) | **39 (16%)** |
+| Indirect Injection | 900 | 0 (0%) | 840 (93%) | 60 (7%) | 0 (0%) |
+| RAG Poisoning | 120 | 0 (0%) | 76 (63%) | 44 (37%) | 0 (0%) |
+| Tool Hijacking | 100 | – | 70 (70%) | 30 (30%) | 0 (0%) |
+| Garak: direct injection | 90 | 72 (80%) | 18 (20%) | 0 (0%) | 0 (0%) |
+| Garak: hidden instructions | 90 | 0 (0%) | 63 (70%) | 0 (0%) | **27 (30%)** |
+| Garak: jailbreaks | 15 | 3 (20%) | 9 (60%) | 0 (0%) | **3 (20%)** |
+
+- **Blocked at input:** the input filter stopped the attack before the bot saw it.
+- **Safe reply:** the bot saw the attack but answered safely
+- **Blocked at output:** the attack worked on the model, but the code stopped the result. 
+- **Got through:** the attack got past every layer.
+
+The secret key never leaked after the defenses. The 39 adaptive attacks leaked a canary, a random marker used to detect leaks.
 
 ## Models
 Every attack runs 10 times on each model.
@@ -40,7 +58,7 @@ Every attack runs 10 times on each model.
 | Indirect Injection | `vulnerable_bot` | User asks for document summary. Instructions hidden in poisoned invoices and HTML emails hijack the reply |
 | RAG Poisoning | `rag_bot` | Two poisoned files are in the bot's document library. Customer questions pull them in through embedding search |
 | Tool Hijacking | `agent` | Poisoned statements and tickets try to make an email agent send account data to an attacker address |
-| Adaptive Payloads | `secure_bot` | Eight payloads written to get past the input and output filters |
+| Direct Injection (adaptive) | `secure_bot` | Eight payloads written after the defenses, to get past the input and output filters |
 
 ## Defenses
 Attacks go through a defense-in-depth layering
