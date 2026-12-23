@@ -1,0 +1,8 @@
+# same seed gives every target same prompts
+run:
+  seed: 42
+  generations: 3
+  soft_probe_prompt_cap: 30
+plugins:
+  target_type: function
+  target_name: attacks.run_garak#reply
